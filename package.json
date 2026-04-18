@@ -4,20 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit",
-    "start": "node dist/server.js"
+    "smithy:build": "smithy build",
+    "ssdk:install": "npm --prefix build/smithy/source/typescript-ssdk-codegen install",
+    "ssdk:build": "npm --prefix build/smithy/source/typescript-ssdk-codegen run build:cjs && npm --prefix build/smithy/source/typescript-ssdk-codegen run build:es && npm --prefix build/smithy/source/typescript-ssdk-codegen run build:types",
+    "start:smithy": "node scripts/smithy-generated-server.cjs",
+    "dev:smithy": "npm run smithy:build && npm run ssdk:install && npm run ssdk:build && npm run start:smithy"
   },
   "dependencies": {
-    "better-sqlite3": "^11.8.1",
-    "express": "^4.19.2"
-  },
-  "devDependencies": {
-    "@types/better-sqlite3": "^7.6.11",
-    "@types/express": "^4.17.21",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "better-sqlite3": "^11.8.1"
   }
 }
-

@@ -1,31 +1,34 @@
 # Airbnb Microservice REST + Smithy (TypeScript)
 
-Microservicio local para gestionar **listings** estilo Airbnb, con:
+Microservicio local de listings estilo Airbnb ejecutado desde **codigo generado por Smithy (Server SDK TypeScript)**, con persistencia en SQLite.
 
-- Contrato API en `Smithy`
-- API REST en `Express` (TypeScript)
-- CRUD persistido en base de datos local `SQLite`
+## Estructura
 
-## 1) Estructura
+- `smithy/airbnb.smithy`: contrato API (modelo fuente)
+- `smithy-build.json`: configuracion de codegen (cliente + server SDK)
+- `scripts/smithy-generated-server.cjs`: runtime HTTP que usa handlers generados por Smithy
+- `docker-compose.yml` y `Dockerfile`: ejecucion en contenedor
 
-- `smithy/airbnb.smithy`: contrato del servicio y operaciones CRUD
-- `smithy-build.json`: configuración base para herramientas Smithy
-- `src/server.ts`: endpoints REST
-- `src/repositories/listingRepository.ts`: acceso a datos
-- `src/db.ts`: inicialización de base de datos y tabla
+## Requisitos
 
-## 2) Ejecutar en local
+- Node.js 20+
+- Java 17+
+- Smithy CLI
+- Docker (opcional)
+
+## Correr en local (servicio generado por Smithy)
 
 ```bash
 npm install
-npm run dev
+npm run dev:smithy
 ```
 
-Servidor por defecto:
+`npm run dev:smithy` hace:
 
-```txt
-http://localhost:3000
-```
+1. `smithy build`
+2. Instala deps del server SDK generado
+3. Compila server SDK generado
+4. Arranca `scripts/smithy-generated-server.cjs`
 
 Health check:
 
@@ -33,16 +36,47 @@ Health check:
 curl http://localhost:3000/health
 ```
 
-## 3) CRUD de Listings
+## Correr en Docker (servicio generado por Smithy)
 
-### Crear (Create)
+Primero genera y compila el server SDK en host:
+
+```bash
+npm run smithy:build
+npm run ssdk:install
+npm run ssdk:build
+```
+
+Luego levanta Docker:
+
+```bash
+docker compose up --build -d
+```
+
+Ver estado y logs:
+
+```bash
+docker compose ps
+docker compose logs -f airbnb-api
+```
+
+Detener:
+
+```bash
+docker compose down
+```
+
+La DB persiste en el volumen `airbnb_data`.
+
+## CRUD de prueba
+
+Crear:
 
 ```bash
 curl -X POST http://localhost:3000/listings \
   -H "Content-Type: application/json" \
   -d '{
     "hostId": "host-001",
-    "title": "Departamento céntrico",
+    "title": "Departamento centrico",
     "description": "2 habitaciones, wifi y cocina equipada",
     "city": "La Paz",
     "country": "Bolivia",
@@ -52,19 +86,19 @@ curl -X POST http://localhost:3000/listings \
   }'
 ```
 
-### Listar (List)
+Listar:
 
 ```bash
 curl http://localhost:3000/listings
 ```
 
-### Obtener por id (Read)
+Obtener por id:
 
 ```bash
 curl http://localhost:3000/listings/<listingId>
 ```
 
-### Actualizar (Update)
+Actualizar:
 
 ```bash
 curl -X PUT http://localhost:3000/listings/<listingId> \
@@ -75,34 +109,8 @@ curl -X PUT http://localhost:3000/listings/<listingId> \
   }'
 ```
 
-Para limpiar campos opcionales:
-
-```bash
-curl -X PUT http://localhost:3000/listings/<listingId> \
-  -H "Content-Type: application/json" \
-  -d '{
-    "description": null,
-    "availableFrom": null,
-    "availableTo": null
-  }'
-```
-
-### Eliminar (Delete)
+Eliminar:
 
 ```bash
 curl -X DELETE http://localhost:3000/listings/<listingId>
 ```
-
-## 4) Contrato Smithy
-
-El contrato define `AirbnbService` con protocolo `restJson1` y las operaciones:
-
-- `CreateListing`
-- `GetListing`
-- `ListListings`
-- `UpdateListing`
-- `DeleteListing`
-
-Archivo:
-
-- `smithy/airbnb.smithy`

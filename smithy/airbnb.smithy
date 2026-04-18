@@ -7,6 +7,7 @@ use smithy.api#error
 use smithy.api#http
 use smithy.api#httpError
 use smithy.api#httpLabel
+use smithy.api#idempotent
 use smithy.api#readonly
 use smithy.api#required
 use smithy.api#title
@@ -95,6 +96,7 @@ list ListingSummaries {
     member: ListingRecord
 }
 
+@idempotent
 @http(method: "PUT", uri: "/listings/{listingId}", code: 200)
 operation UpdateListing {
     input: UpdateListingInput
@@ -122,6 +124,7 @@ structure UpdateListingOutput {
     listing: ListingRecord
 }
 
+@idempotent
 @http(method: "DELETE", uri: "/listings/{listingId}", code: 204)
 operation DeleteListing {
     input: DeleteListingInput
@@ -185,4 +188,3 @@ structure ValidationError {
 structure NotFoundError {
     message: String
 }
-

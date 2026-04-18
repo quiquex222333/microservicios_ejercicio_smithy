@@ -1,0 +1,18 @@
+services:
+  airbnb-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: airbnb-api
+    command: ["node", "scripts/smithy-generated-server.cjs"]
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_PATH: /app/data/airbnb.db
+    volumes:
+      - airbnb_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  airbnb_data:
